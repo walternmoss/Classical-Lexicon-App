@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=4" />
+  <link rel="stylesheet" href="assets/css/style.css?v=5" />
 </head>
 <body>
   <header class="app-header">
@@ -27,6 +27,7 @@
       <div class="header-controls">
         <div id="lang-switcher" class="segmented-control" role="group" aria-label="Language switcher"></div>
         <a href="primer.html" class="btn btn-outline" title="Read the Ancient Greek Grammar Primer">Grammar Primer</a>
+        <button type="button" id="install-help-btn" class="btn btn-outline" title="How to install on iPhone, iPad, or Android">Install App</button>
         <button type="button" id="share-deck-btn" class="btn btn-outline" title="Copy direct link to current filtered deck">
           Copy Deck Link
         </button>
@@ -219,8 +220,34 @@
     </section>
   </main>
 
+  
+  <dialog id="install-modal" class="install-modal">
+    <div class="install-modal-inner">
+      <div class="install-modal-header">
+        <h3>Install on Your Phone (Offline Mode)</h3>
+        <button type="button" id="install-close-btn" class="btn btn-sm btn-outline" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted-text">Install Classical Lexicon to your home screen for full-screen study and complete offline access to all 10,600 entries:</p>
+      <div class="install-platform">
+        <strong>iPhone &amp; iPad (Safari):</strong>
+        <ol>
+          <li>Open this page in <strong>Safari</strong> (required by iOS for home-screen apps).</li>
+          <li>Tap the <strong>Share</strong> button (<span aria-hidden="true">&#x2399;</span> square with upward arrow) at the bottom.</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+        </ol>
+      </div>
+      <div class="install-platform">
+        <strong>Android (Chrome):</strong>
+        <ol>
+          <li>Tap the <strong>three-dot menu (&vellip;)</strong> in the top-right corner.</li>
+          <li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/app.js?v=3"></script>
+  <script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

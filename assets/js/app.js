@@ -743,3 +743,20 @@
 
   init();
 })();
+
+document.addEventListener("DOMContentLoaded", () => {
+  const openBtn = document.getElementById("install-help-btn");
+  const closeBtn = document.getElementById("install-close-btn");
+  const modal = document.getElementById("install-modal");
+  if (openBtn && modal) {
+    openBtn.addEventListener("click", () => modal.showModal());
+  }
+  if (closeBtn && modal) {
+    closeBtn.addEventListener("click", () => modal.close());
+  }
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.close();
+    });
+  }
+});

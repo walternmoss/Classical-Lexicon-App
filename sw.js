@@ -1,4 +1,4 @@
-const CACHE_NAME = "classical-lexicon-v4";
+const CACHE_NAME = "classical-lexicon-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,8 +7,8 @@ const ASSETS = [
   "./assets/icons/apple-touch-icon.png",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
-  "./assets/css/style.css?v=4",
-  "./assets/js/app.js?v=3",
+  "./assets/css/style.css?v=5",
+  "./assets/js/app.js?v=4",
   "./data/config.json",
   "./data/greek_lexicon.json",
   "./data/latin_lexicon.json",
