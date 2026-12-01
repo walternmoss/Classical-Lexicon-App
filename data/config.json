@@ -1,0 +1,30 @@
+{
+  "app_title": "Classical Lexicon & Practice Studio",
+  "app_subtitle": "Composable Ancient Greek & Latin vocabulary decks, morphology drills, and reference tables",
+  "default_language": "grc",
+  "enabled_languages": ["grc", "la"],
+  "language_labels": {
+    "grc": "Ancient Greek",
+    "la": "Latin"
+  },
+  "enabled_modes": [
+    "flashcards",
+    "multiple_choice",
+    "morphology_drill",
+    "browse_table"
+  ],
+  "visible_tag_groups": [
+    "domain",
+    "topics",
+    "frequency",
+    "grammar"
+  ],
+  "tag_group_labels": {
+    "domain": "Broad Domain",
+    "topics": "Learner Topics",
+    "frequency": "Frequency / Tier",
+    "grammar": "Grammar & Morphology"
+  },
+  "default_session_limit": 0,
+  "enable_srs_storage": true
+}

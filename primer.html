@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ancient Greek Grammar Primer · Classical Lexicon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css?v=4" />
+  <style>
+    .primer-container {
+      max-width: 820px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1rem;
+    }
+    .primer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      box-shadow: var(--shadow-sm);
+      line-height: 1.68;
+    }
+    .primer-card h1 {
+      font-family: "Noto Serif", Georgia, serif;
+      font-size: 1.75rem;
+      margin: 0 0 0.35rem;
+    }
+    .primer-card h2 {
+      font-family: "Noto Serif", Georgia, serif;
+      font-size: 1.3rem;
+      margin: 1.75rem 0 0.65rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .primer-card h3 {
+      font-size: 1.05rem;
+      margin: 1.25rem 0 0.45rem;
+    }
+    .primer-card p {
+      margin: 0.6rem 0;
+    }
+    .primer-card ul, .primer-card ol {
+      margin: 0.5rem 0 0.9rem;
+      padding-left: 1.4rem;
+    }
+    .primer-card li {
+      margin-bottom: 0.42rem;
+    }
+    .primer-card em {
+      font-family: "Gentium Plus", Georgia, serif;
+      font-size: 1.06em;
+    }
+    .primer-card hr {
+      border: 0;
+      border-top: 1px solid var(--border-color);
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 640px) {
+      .primer-card {
+        padding: 1.25rem 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Classical Lexicon &amp; Practice Studio</h1>
+        <p>Ancient Greek Grammar Primer &amp; Reference Guide</p>
+      </div>
+      <div class="header-controls">
+        <a href="index.html" class="btn btn-primary">&larr; Back to Flashcards</a>
+        <button type="button" id="primer-theme-btn" class="btn btn-outline">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="primer-container">
+    <article id="primer-content" class="primer-card">Loading grammar primer...</article>
+  </main>
+
+  <script>
+    (function () {
+      const themeBtn = document.getElementById("primer-theme-btn");
+      if (localStorage.getItem("classical_lexicon_theme") === "dark") {
+        document.body.classList.add("dark-theme");
+        themeBtn.textContent = "Light Mode";
+      }
+      themeBtn.addEventListener("click", () => {
+        const isDark = document.body.classList.toggle("dark-theme");
+        localStorage.setItem("classical_lexicon_theme", isDark ? "dark" : "light");
+        themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+      });
+
+      function renderMarkdown(md) {
+        const lines = md.split(/\r?\n/);
+        let html = "";
+        let inUl = false;
+        let inOl = false;
+
+        function closeLists() {
+          if (inUl) { html += "</ul>\n"; inUl = false; }
+          if (inOl) { html += "</ol>\n"; inOl = false; }
+        }
+
+        function inlineFormat(text) {
+          return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*(.+?)\*/g, "<em>$1</em>");
+        }
+
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) {
+            closeLists();
+            continue;
+          }
+          if (line === "---") {
+            closeLists();
+            html += "<hr />\n";
+          } else if (line.startsWith("### ")) {
+            closeLists();
+            html += `<h3>${inlineFormat(line.slice(4))}</h3>\n`;
+          } else if (line.startsWith("## ")) {
+            closeLists();
+            html += `<h2>${inlineFormat(line.slice(3))}</h2>\n`;
+          } else if (line.startsWith("# ")) {
+            closeLists();
+            html += `<h1>${inlineFormat(line.slice(2))}</h1>\n`;
+          } else if (line.startsWith("* ")) {
+            if (inOl) { html += "</ol>\n"; inOl = false; }
+            if (!inUl) { html += "<ul>\n"; inUl = true; }
+            html += `<li>${inlineFormat(line.slice(2))}</li>\n`;
+          } else if (/^\d+\.\s+/.test(line)) {
+            if (inUl) { html += "</ul>\n"; inUl = false; }
+            if (!inOl) { html += "<ol>\n"; inOl = true; }
+            html += `<li>${inlineFormat(line.replace(/^\d+\.\s+/, ""))}</li>\n`;
+          } else {
+            closeLists();
+            html += `<p>${inlineFormat(line)}</p>\n`;
+          }
+        }
+        closeLists();
+        return html;
+      }
+
+      fetch("data/greek_grammar_primer.md")
+        .then((res) => res.text())
+        .then((md) => {
+          document.getElementById("primer-content").innerHTML = renderMarkdown(md);
+        })
+        .catch(() => {
+          document.getElementById("primer-content").textContent = "Could not load grammar primer.";
+        });
+    })();
+  </script>
+</body>
+</html>

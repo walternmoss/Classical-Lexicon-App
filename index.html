@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Classical Lexicon & Practice Studio</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <meta name="theme-color" content="#5c4033" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Classical Lexicon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css?v=4" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1 id="app-title">Classical Lexicon &amp; Practice Studio</h1>
+        <p id="app-subtitle">Composable vocabulary decks, morphology drills, and reference tables</p>
+      </div>
+      <div class="header-controls">
+        <div id="lang-switcher" class="segmented-control" role="group" aria-label="Language switcher"></div>
+        <a href="primer.html" class="btn btn-outline" title="Read the Ancient Greek Grammar Primer">Grammar Primer</a>
+        <button type="button" id="share-deck-btn" class="btn btn-outline" title="Copy direct link to current filtered deck">
+          Copy Deck Link
+        </button>
+        <button type="button" id="theme-toggle-btn" class="btn btn-outline" title="Toggle light/dark theme">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-layout">
+    <!-- Left Sidebar: Composable Deck Builder -->
+    <aside class="filter-sidebar" aria-label="Deck filters">
+      <div class="sidebar-card">
+        <div class="sidebar-header">
+          <h2>Deck Builder</h2>
+          <button type="button" id="clear-filters-btn" class="btn-link">Reset All</button>
+        </div>
+
+        <div class="control-group">
+          <label for="search-input" class="field-label">Search Lemma, Gloss, or Root</label>
+          <input type="search" id="search-input" class="text-input" placeholder="e.g., ἀρετή, virtus, assent..." />
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <label for="logic-mode" class="field-label">Tag Logic</label>
+            <select id="logic-mode" class="select-input">
+              <option value="AND">Match ALL tags (AND)</option>
+              <option value="OR">Match ANY tag (OR)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="session-limit" class="field-label">Session Cap</label>
+            <select id="session-limit" class="select-input">
+              <option value="0">All Matching</option>
+              <option value="10">10 Cards</option>
+              <option value="20">20 Cards</option>
+              <option value="30">30 Cards</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group checkbox-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="due-only-toggle" />
+            <span>Focus on unmastered / review items only</span>
+          </label>
+        </div>
+
+        <div id="tag-groups-container" class="tag-groups"></div>
+      </div>
+    </aside>
+
+    <!-- Main Stage: Modes & Active Practice -->
+    <section class="practice-stage">
+      <div class="stage-topbar">
+        <nav id="mode-tabs" class="mode-tabs" role="tablist" aria-label="Practice modes"></nav>
+        <div class="deck-summary">
+          <span id="active-count-badge" class="pill pill-primary">0 terms in deck</span>
+          <span id="mastery-summary-badge" class="pill pill-success">0 mastered</span>
+          <button type="button" id="shuffle-deck-btn" class="btn btn-sm">Shuffle</button>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <h3>No terms match your current filter combination</h3>
+        <p>Try switching Tag Logic from <strong>AND</strong> to <strong>OR</strong>, or clear a few tag pills.</p>
+        <button type="button" id="empty-reset-btn" class="btn btn-primary">Reset Filters</button>
+      </div>
+
+      <!-- MODE 1: 3D Flashcards -->
+      <div id="view-flashcards" class="mode-view">
+        <div class="sub-toolbar">
+          <div class="sub-toolbar-left">
+            <label for="fc-prompt-side" class="inline-label">Front Face:</label>
+            <select id="fc-prompt-side" class="select-input select-sm">
+              <option value="lemma_to_gloss">Term &rarr; Meaning &amp; Nuance</option>
+              <option value="gloss_to_lemma">Meaning &rarr; Term</option>
+              <option value="lemma_to_morph">Term &rarr; Morphology &amp; Etymology</option>
+            </select>
+          </div>
+          <div class="sub-toolbar-right">
+            <span id="fc-progress-text" class="muted-text">Card 1 of 1</span>
+            <button type="button" id="compact-card-btn" class="btn btn-sm btn-outline" title="Hide nuance and etymology callouts below the definition">Compact</button>
+            <button type="button" id="focus-mode-btn" class="btn btn-sm btn-primary">Card Only</button>
+          </div>
+        </div>
+
+        <div id="fc-card" class="flashcard" tabindex="0" role="button" aria-label="Flashcard. Tap or press Space to flip.">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <div class="card-top-meta">
+                <span id="fc-domain-badge" class="badge">Domain</span>
+                <span id="fc-srs-badge" class="badge badge-neutral">New</span>
+              </div>
+              <div id="fc-front-main" class="card-headword"></div>
+              <div id="fc-front-sub" class="card-subhead"></div>
+              <div class="card-hint">Tap card (or press <kbd>Space</kbd>) to flip &middot; Swipe &larr;/&rarr; to navigate</div>
+            </div>
+
+            <div class="flashcard-face flashcard-back">
+              <div class="back-header">
+                <div>
+                  <div id="fc-back-lemma" class="back-lemma"></div>
+                  <div id="fc-back-dict" class="back-dict"></div>
+                </div>
+                <button type="button" id="fc-crossref-btn" class="btn btn-xs btn-outline hidden"></button>
+              </div>
+
+              <div id="fc-back-gloss" class="back-gloss"></div>
+              <div id="fc-back-nuance" class="back-nuance"></div>
+
+              <div id="fc-back-etym" class="callout callout-etym"></div>
+              <div id="fc-back-trap" class="callout callout-trap"></div>
+              <div id="fc-back-example" class="callout callout-example hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-controls">
+          <button type="button" id="fc-prev-btn" class="btn">&larr; Prev</button>
+          <div class="srs-buttons" role="group" aria-label="Rate recall">
+            <button type="button" class="btn srs-btn srs-again" data-srs="again" title="Shortcut: 1">1 &middot; Again</button>
+            <button type="button" class="btn srs-btn srs-good" data-srs="good" title="Shortcut: 2">2 &middot; Good</button>
+            <button type="button" class="btn srs-btn srs-easy" data-srs="easy" title="Shortcut: 3">3 &middot; Mastered</button>
+          </div>
+          <button type="button" id="fc-next-btn" class="btn">Next &rarr;</button>
+        </div>
+      </div>
+
+      <!-- MODE 2: Multiple Choice -->
+      <div id="view-multiple_choice" class="mode-view hidden">
+        <div class="quiz-card">
+          <div class="quiz-meta">
+            <span id="mc-counter" class="muted-text">Question 1 of 10</span>
+            <span id="mc-score" class="pill pill-primary">Score: 0 / 0</span>
+          </div>
+          <div id="mc-prompt-term" class="quiz-term"></div>
+          <div id="mc-prompt-sub" class="quiz-sub"></div>
+          <div id="mc-options" class="mc-options"></div>
+          <div id="mc-feedback" class="quiz-feedback hidden"></div>
+          <div class="quiz-footer">
+            <button type="button" id="mc-next-btn" class="btn btn-primary" disabled>Next Question &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 3: Morphology & Principal Parts Drill -->
+      <div id="view-morphology_drill" class="mode-view hidden">
+        <div class="quiz-card">
+          <div class="quiz-meta">
+            <span id="morph-counter" class="muted-text">Item 1 of 10</span>
+            <span id="morph-pos-badge" class="badge">Noun</span>
+          </div>
+          <p class="muted-text">Recall the full dictionary citation, gender/declension (or principal parts), and etymology:</p>
+          <div id="morph-lemma" class="quiz-term"></div>
+          <div id="morph-gloss-hint" class="quiz-sub"></div>
+
+          <div id="morph-reveal-box" class="morph-reveal hidden">
+            <div class="morph-row"><strong>Dictionary Citation:</strong> <span id="morph-dict"></span></div>
+            <div class="morph-row"><strong>Grammar &amp; Inflection:</strong> <span id="morph-grammar"></span></div>
+            <div class="morph-row"><strong>Literal &amp; Etymology:</strong> <span id="morph-etym"></span></div>
+          </div>
+
+          <div class="quiz-footer">
+            <button type="button" id="morph-reveal-btn" class="btn btn-primary">Reveal Morphology</button>
+            <button type="button" id="morph-next-btn" class="btn hidden">Next Term &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 4: Searchable Lexicon Table -->
+      <div id="view-browse_table" class="mode-view hidden">
+        <div class="table-wrapper">
+          <table class="lexicon-table">
+            <thead>
+              <tr>
+                <th>Term &amp; Citation</th>
+                <th>POS &amp; Grammar</th>
+                <th>Gloss &amp; Technical Sense</th>
+                <th>Etymology &amp; Notes</th>
+                <th>Tags</th>
+              </tr>
+            </thead>
+            <tbody id="lexicon-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>
