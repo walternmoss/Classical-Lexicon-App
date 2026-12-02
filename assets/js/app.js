@@ -366,9 +366,7 @@
     }
 
     // Cross-language parallel button
-    const crossBtn = document.getElementById("fc-crossref-btn");
     const targetLang = item.language === "grc" ? "la" : "grc";
-    const refId = (item.cross_refs || [])[0];
     const refEntry = (state.lexicons[targetLang] || []).find((e) => e.id === refId);
 
     if (refEntry && state.config.enabled_languages.includes(targetLang)) {
